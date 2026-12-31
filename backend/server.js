@@ -1,5 +1,4 @@
 
-// server.js
 const express = require("express");
 const cors = require("cors");
 const jwt = require("jsonwebtoken");
@@ -8,14 +7,15 @@ require("dotenv").config();
 
 const app = express();
 
+// Updated CORS configuration
 app.use(cors({
-    origin: "http://localhost:5173"
+    origin: [
+        "http://localhost:5173",
+        "https://jwt-student-app-omega.vercel.app"
+    ]
 }));
 
 app.use(express.json());
-
-// origin: "https://jwt-student-app-five.vercel.app"
-// origin: "http://localhost:5173"
 
 // Demo user store. In a real application, use a database.
 let users = [];
@@ -26,6 +26,7 @@ let students = [
     { id: 3, name: "Suresh", course: "Angular" }
 ];
 
+// Initialize demo user
 async function initializeUser() {
     const hashedPassword = await bcrypt.hash("admin123", 10);
 
@@ -156,7 +157,7 @@ app.delete("/api/students/:id", verifyToken, (req, res) => {
     });
 });
 
-// NEW HOME ROUTE
+// Home route
 app.get("/", (req, res) => {
     res.send("JWT Student App is running successfully!");
 });
