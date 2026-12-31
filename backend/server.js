@@ -1,4 +1,3 @@
-
 const express = require("express");
 const cors = require("cors");
 const jwt = require("jsonwebtoken");
@@ -7,7 +6,7 @@ require("dotenv").config();
 
 const app = express();
 
-// Updated CORS configuration
+// CORS configuration
 app.use(cors({
     origin: [
         "http://localhost:5173",
@@ -17,7 +16,7 @@ app.use(cors({
 
 app.use(express.json());
 
-// Demo user store. In a real application, use a database.
+// Demo user store
 let users = [];
 
 let students = [
@@ -119,16 +118,29 @@ app.get("/api/students", verifyToken, (req, res) => {
 app.post("/api/students", verifyToken, (req, res) => {
     const { name, course } = req.body;
 
-    if (!name || !course) {
+    if (!name || !course || !name.trim() || !course.trim()) {
         return res.status(400).json({
             message: "Name and course are required"
         });
     }
 
+    // Check for duplicate name and course
+    const duplicateStudent = students.find(student =>
+        student.name.trim().toLowerCase() === name.trim().toLowerCase() &&
+        student.course.trim().toLowerCase() === course.trim().toLowerCase()
+    );
+
+    if (duplicateStudent) {
+        return res.status(409).json({
+            message: "This student with the same name and course already exists!"
+        });
+    }
+
+    // Add new student
     const newStudent = {
         id: Date.now(),
-        name,
-        course
+        name: name.trim(),
+        course: course.trim()
     };
 
     students.push(newStudent);
@@ -170,3 +182,4 @@ initializeUser().then(() => {
         console.log(`Server running on port ${PORT}`);
     });
 });
+
